@@ -149,11 +149,12 @@
       fields.forEach(function (input) {
         var v = input.value.trim();
         values[input.name] = v;
-        var bad = v === '';
+        var bad = v === '' || (input.minLength > 0 && v.length < input.minLength);
         input.classList.toggle('is-invalid', bad);
         if (bad) invalid = true;
       });
       regDone.hidden = true;
+      regError.textContent = '未入力の項目があります。ご確認ください。';
       regError.hidden = !invalid;
       if (invalid) return;
 
@@ -163,6 +164,11 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(values)
       }).then(function (res) {
+        if (res.status === 409) {
+          regError.textContent = 'このLINE ID・電話番号はすでに登録されています。ログインをお試しください。';
+          regError.hidden = false;
+          return;
+        }
         if (!res.ok) throw new Error('failed');
         regForm.reset();
         regDone.hidden = false;

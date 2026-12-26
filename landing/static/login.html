@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ログイン｜ミタカ・ワーク＆ライフ循環エコシステム</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-body">
+
+<main class="auth-main">
+  <a class="auth-brand" href="/">
+    <span class="nav-brand-mark" aria-hidden="true"></span>
+    <span class="nav-brand-text">ミタカ・ワーク＆ライフ<small>MITAKA CIRCULAR ECOSYSTEM</small></span>
+  </a>
+
+  <div class="auth-card">
+    <p class="sec-index mono">MEMBER LOGIN</p>
+    <h1 class="auth-title">アカウントログイン</h1>
+    <p class="auth-lead">ご登録いただいたLINE ID、またはLINEにご登録の電話番号とパスワードを入力してください。</p>
+
+    <form class="auth-form" id="loginForm" novalidate>
+      <div class="auth-row">
+        <label class="auth-label" for="loginId">LINE ID または LINEにご登録の電話番号</label>
+        <input class="auth-input" id="loginId" name="line_or_phone" type="text" required autocomplete="username" placeholder="例: @mitaka / 090-0000-0000">
+      </div>
+      <div class="auth-row">
+        <label class="auth-label" for="loginPassword">パスワード</label>
+        <input class="auth-input" id="loginPassword" name="password" type="password" required autocomplete="current-password" placeholder="パスワード">
+      </div>
+      <p class="auth-error" id="loginError" role="alert" hidden></p>
+      <button class="btn btn-ochre auth-submit" type="submit">ログイン</button>
+    </form>
+
+    <p class="auth-alt">アカウントをお持ちでない方は <a href="/#contact">新規会員登録</a> から。</p>
+  </div>
+
+  <p class="auth-foot mono">MITAKA, TOKYO — WORK &amp; LIFE CIRCULAR ECOSYSTEM</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var form = document.getElementById('loginForm');
+  var errorEl = document.getElementById('loginError');
+  var submit = form.querySelector('button[type="submit"]');
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = document.getElementById('loginId').value.trim();
+    var password = document.getElementById('loginPassword').value;
+    if (!id || !password) {
+      errorEl.textContent = 'LINE ID・電話番号とパスワードを入力してください。';
+      errorEl.hidden = false;
+      return;
+    }
+    errorEl.hidden = true;
+    submit.disabled = true;
+    fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ line_or_phone: id, password: password })
+    }).then(function (res) {
+      if (res.status === 401) {
+        errorEl.textContent = 'LINE ID・電話番号またはパスワードが違います。';
+        errorEl.hidden = false;
+        return null;
+      }
+      if (!res.ok) throw new Error('failed');
+      window.location.assign('/mypage');
+    }).catch(function () {
+      errorEl.textContent = 'ログインできませんでした。時間をおいて再度お試しください。';
+      errorEl.hidden = false;
+    }).then(function () {
+      submit.disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

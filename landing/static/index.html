@@ -31,6 +31,7 @@
       <li><a href="#reasons">選ばれる理由</a></li>
       <li><a href="#plans">提供プラン</a></li>
     </ul>
+    <a class="nav-login" href="/login">ログイン</a>
     <a class="nav-cta" href="#contact">無料相談</a>
     <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu">
       <span class="nav-toggle-bars" aria-hidden="true"></span>
@@ -41,6 +42,7 @@
     <a href="#barriers">お悩みと解決</a>
     <a href="#reasons">選ばれる理由</a>
     <a href="#plans">提供プラン</a>
+    <a href="/login">ログイン</a>
     <a href="#contact" class="nav-menu-cta">無料相談・適性診断</a>
   </div>
 </nav>
@@ -242,9 +244,13 @@
           <label class="reg-label" for="regContact">LINE ID または LINEにご登録の電話番号</label>
           <input class="reg-input" id="regContact" name="line_or_phone" type="text" required placeholder="例: @mitaka / 090-0000-0000">
         </div>
+        <div class="reg-row">
+          <label class="reg-label" for="regPassword">パスワード（8文字以上）</label>
+          <input class="reg-input" id="regPassword" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="ログイン時に使用します">
+        </div>
         <p class="reg-error" id="regError" hidden>未入力の項目があります。ご確認ください。</p>
         <button class="btn btn-ochre btn-pill" type="submit">会員登録して相談を申し込む</button>
-        <p class="reg-done" id="regDone" hidden>受け付けました！ご連絡をお待ちください。</p>
+        <p class="reg-done" id="regDone" hidden>登録が完了しました。<a href="/login">ログイン画面へ</a></p>
       </form>
     </div>
   </section>

@@ -37,11 +37,16 @@ Two things give the sandbox something to serve:
   `photo-1554118811-1e0d58224f24`, life band `photo-1523217582562-09d0def993a6`. Replace
   them with real Mitaka photography before launch; the page already labels them
   "写真はイメージです".
-- **Member registration form** (`#contact`): customers enter their name and LINE ID (or the
-  phone number registered with LINE). `landing/static/js/main.js` POSTs it to
-  `POST /api/register` (`landing/main.py`), which appends a JSON line to
-  `landing/data/registrations.jsonl` (git-ignored runtime data). There is no LINE friend-add
-  URL any more; all CTAs scroll to `#contact`.
+- **Member registration form** (`#contact`): customers enter their name, LINE ID (or the
+  phone number registered with LINE) and a password (8+ chars). `landing/static/js/main.js`
+  POSTs it to `POST /api/register` (`landing/main.py`), which stores the member in SQLite
+  (`landing/data/app.db`, git-ignored runtime data) with a pbkdf2-sha256 password hash.
+  Duplicate IDs return 409. There is no LINE friend-add URL any more; all CTAs scroll to `#contact`.
+- **Login** (`/login`, `landing/static/login.html`): LINE ID / phone number + password, POSTed to
+  `POST /api/login`, which creates a server-side session row and sets the HttpOnly `session`
+  cookie (7 days). `/mypage` (`landing/static/mypage.html`) reads `GET /api/me` and redirects to
+  `/login` on 401; `POST /api/logout` clears the session. The landing nav links to `/login`.
+  Session tokens live in the same SQLite file (`sessions` table), so no secret is needed.
 
 ## How it runs in the sandbox
 

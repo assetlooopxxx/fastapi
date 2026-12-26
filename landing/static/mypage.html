@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マイページ｜ミタカ・ワーク＆ライフ循環エコシステム</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-body">
+
+<main class="auth-main">
+  <a class="auth-brand" href="/">
+    <span class="nav-brand-mark" aria-hidden="true"></span>
+    <span class="nav-brand-text">ミタカ・ワーク＆ライフ<small>MITAKA CIRCULAR ECOSYSTEM</small></span>
+  </a>
+
+  <div class="auth-card">
+    <p class="sec-index mono">MEMBER PAGE</p>
+    <h1 class="auth-title" id="memberName">マイページ</h1>
+    <p class="auth-lead" id="memberLead">読み込み中…</p>
+    <dl class="auth-detail">
+      <dt>ログインID</dt>
+      <dd id="memberId">—</dd>
+    </dl>
+    <button class="btn btn-ochre auth-submit" id="logoutBtn" type="button">ログアウト</button>
+    <p class="auth-alt"><a href="/">ランディングページに戻る</a></p>
+  </div>
+
+  <p class="auth-foot mono">MITAKA, TOKYO — WORK &amp; LIFE CIRCULAR ECOSYSTEM</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var nameEl = document.getElementById('memberName');
+  var leadEl = document.getElementById('memberLead');
+  var idEl = document.getElementById('memberId');
+  var logoutBtn = document.getElementById('logoutBtn');
+
+  fetch('/api/me').then(function (res) {
+    if (res.status === 401) {
+      window.location.replace('/login');
+      return null;
+    }
+    if (!res.ok) throw new Error('failed');
+    return res.json();
+  }).then(function (data) {
+    if (!data) return;
+    nameEl.textContent = data.name + ' さん';
+    leadEl.textContent = 'ログインしています。ご相談内容の確認・変更はお問い合わせ窓口までご連絡ください。';
+    idEl.textContent = data.line_or_phone;
+  }).catch(function () {
+    leadEl.textContent = '会員情報を取得できませんでした。時間をおいて再度お試しください。';
+  });
+
+  logoutBtn.addEventListener('click', function () {
+    logoutBtn.disabled = true;
+    fetch('/api/logout', { method: 'POST' }).then(function () {
+      window.location.assign('/login');
+    }).catch(function () {
+      logoutBtn.disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>
