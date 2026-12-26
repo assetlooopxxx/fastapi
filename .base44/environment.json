@@ -2,5 +2,11 @@
   "previewPort": 3000,
   "healthPath": "/",
   "startCommand": "docker compose -f docker-compose.base44.yml up -d",
-  "secrets": []
+  "secrets": [
+    {
+      "name": "ADMIN_PASSWORD",
+      "description": "管理者画面（/admin）のログインパスワード。未設定の場合は開発用の初期値が使われるので、本番前に必ず設定する。",
+      "requiredAtBoot": false
+    }
+  ]
 }

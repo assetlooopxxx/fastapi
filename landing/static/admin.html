@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理者画面｜ミタカ・ワーク＆ライフ循環エコシステム</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-body">
+
+<main class="auth-main admin-main">
+  <a class="auth-brand" href="/">
+    <span class="nav-brand-mark" aria-hidden="true"></span>
+    <span class="nav-brand-text">ミタカ・ワーク＆ライフ<small>MITAKA CIRCULAR ECOSYSTEM</small></span>
+  </a>
+
+  <div class="auth-card" id="adminLogin">
+    <p class="sec-index mono">ADMIN CONSOLE</p>
+    <h1 class="auth-title">管理者ログイン</h1>
+    <p class="auth-lead">会員管理のため、管理者IDとパスワードを入力してください。</p>
+
+    <form class="auth-form" id="adminLoginForm" novalidate>
+      <div class="auth-row">
+        <label class="auth-label" for="adminId">管理者ID</label>
+        <input class="auth-input" id="adminId" name="login_id" type="text" required autocomplete="username">
+      </div>
+      <div class="auth-row">
+        <label class="auth-label" for="adminPassword">パスワード</label>
+        <input class="auth-input" id="adminPassword" name="password" type="password" required autocomplete="current-password">
+      </div>
+      <p class="auth-error" id="adminError" role="alert" hidden></p>
+      <button class="btn btn-ochre auth-submit" type="submit">ログイン</button>
+    </form>
+
+    <p class="auth-alt"><a href="/">ランディングページに戻る</a></p>
+  </div>
+
+  <section class="admin-shell" id="adminDash" hidden>
+    <header class="admin-head">
+      <div>
+        <p class="sec-index mono">ADMIN CONSOLE</p>
+        <h1 class="auth-title admin-title">会員管理</h1>
+      </div>
+      <button class="btn-pill" id="adminLogout" type="button">ログアウト</button>
+    </header>
+
+    <div class="admin-stats">
+      <div class="admin-stat">
+        <p class="admin-stat-label mono">MEMBERS</p>
+        <p class="admin-stat-value mono" id="statTotal">—</p>
+        <p class="admin-stat-note">登録会員数</p>
+      </div>
+      <div class="admin-stat">
+        <p class="admin-stat-label mono">THIS MONTH</p>
+        <p class="admin-stat-value mono" id="statMonth">—</p>
+        <p class="admin-stat-note">今月の新規登録</p>
+      </div>
+    </div>
+
+    <p class="auth-error" id="adminDashError" role="alert" hidden></p>
+
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">No.</th>
+            <th scope="col">お名前</th>
+            <th scope="col">LINE ID・電話番号</th>
+            <th scope="col">登録日</th>
+            <th scope="col" aria-label="操作"></th>
+          </tr>
+        </thead>
+        <tbody id="memberRows"></tbody>
+      </table>
+      <p class="admin-empty" id="memberEmpty" hidden>まだ会員登録はありません。</p>
+    </div>
+  </section>
+
+  <p class="auth-foot mono">MITAKA, TOKYO — WORK &amp; LIFE CIRCULAR ECOSYSTEM</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var loginCard = document.getElementById('adminLogin');
+  var dash = document.getElementById('adminDash');
+  var form = document.getElementById('adminLoginForm');
+  var errorEl = document.getElementById('adminError');
+  var dashError = document.getElementById('adminDashError');
+  var submit = form.querySelector('button[type="submit"]');
+  var rowsEl = document.getElementById('memberRows');
+  var emptyEl = document.getElementById('memberEmpty');
+  var totalEl = document.getElementById('statTotal');
+  var monthEl = document.getElementById('statMonth');
+
+  function showLogin() {
+    dash.hidden = true;
+    loginCard.hidden = false;
+  }
+
+  function showDash() {
+    loginCard.hidden = true;
+    dash.hidden = false;
+    loadMembers();
+  }
+
+  function formatDate(value) {
+    if (!value) return '—';
+    return value.slice(0, 10).replace(/-/g, '/');
+  }
+
+  function renderMembers(data) {
+    rowsEl.textContent = '';
+    totalEl.textContent = String(data.total);
+    monthEl.textContent = String(data.this_month);
+    emptyEl.hidden = data.members.length > 0;
+    data.members.forEach(function (member) {
+      var tr = document.createElement('tr');
+
+      var no = document.createElement('td');
+      no.className = 'admin-num';
+      no.textContent = String(member.id);
+      tr.appendChild(no);
+
+      var name = document.createElement('td');
+      name.textContent = member.name;
+      tr.appendChild(name);
+
+      var loginId = document.createElement('td');
+      loginId.className = 'admin-id';
+      loginId.textContent = member.login_id;
+      tr.appendChild(loginId);
+
+      var created = document.createElement('td');
+      created.className = 'admin-date';
+      created.textContent = formatDate(member.created_at);
+      tr.appendChild(created);
+
+      var actions = document.createElement('td');
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'admin-del';
+      del.textContent = '削除';
+      del.addEventListener('click', function () {
+        if (!window.confirm('「' + member.name + '」さんを削除します。よろしいですか？')) return;
+        del.disabled = true;
+        fetch('/api/admin/members/' + encodeURIComponent(member.id), { method: 'DELETE' })
+          .then(function (res) {
+            if (res.status === 401) { showLogin(); return null; }
+            if (!res.ok) throw new Error('failed');
+            return loadMembers();
+          })
+          .catch(function () {
+            del.disabled = false;
+            dashError.textContent = '削除できませんでした。時間をおいて再度お試しください。';
+            dashError.hidden = false;
+          });
+      });
+      actions.appendChild(del);
+      tr.appendChild(actions);
+
+      rowsEl.appendChild(tr);
+    });
+  }
+
+  function loadMembers() {
+    dashError.hidden = true;
+    return fetch('/api/admin/members').then(function (res) {
+      if (res.status === 401) { showLogin(); return null; }
+      if (!res.ok) throw new Error('failed');
+      return res.json();
+    }).then(function (data) {
+      if (data) renderMembers(data);
+    }).catch(function () {
+      dashError.textContent = '会員一覧を取得できませんでした。時間をおいて再度お試しください。';
+      dashError.hidden = false;
+    });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var id = document.getElementById('adminId').value.trim();
+    var password = document.getElementById('adminPassword').value;
+    if (!id || !password) {
+      errorEl.textContent = '管理者IDとパスワードを入力してください。';
+      errorEl.hidden = false;
+      return;
+    }
+    errorEl.hidden = true;
+    submit.disabled = true;
+    fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ login_id: id, password: password })
+    }).then(function (res) {
+      if (res.status === 401) {
+        errorEl.textContent = '管理者IDまたはパスワードが違います。';
+        errorEl.hidden = false;
+        return;
+      }
+      if (res.status === 503) {
+        errorEl.textContent = '管理者パスワードが未設定です。運営担当者にご確認ください。';
+        errorEl.hidden = false;
+        return;
+      }
+      if (!res.ok) throw new Error('failed');
+      document.getElementById('adminPassword').value = '';
+      showDash();
+    }).catch(function () {
+      errorEl.textContent = 'ログインできませんでした。時間をおいて再度お試しください。';
+      errorEl.hidden = false;
+    }).then(function () {
+      submit.disabled = false;
+    });
+  });
+
+  document.getElementById('adminLogout').addEventListener('click', function () {
+    fetch('/api/admin/logout', { method: 'POST' }).then(function () {
+      showLogin();
+    }).catch(function () {
+      showLogin();
+    });
+  });
+
+  fetch('/api/admin/me').then(function (res) {
+    if (res.ok) showDash();
+  });
+})();
+</script>
+</body>
+</html>

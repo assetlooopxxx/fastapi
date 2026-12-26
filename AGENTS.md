@@ -47,11 +47,23 @@ Two things give the sandbox something to serve:
   cookie (7 days). `/mypage` (`landing/static/mypage.html`) reads `GET /api/me` and redirects to
   `/login` on 401; `POST /api/logout` clears the session. The landing nav links to `/login`.
   Session tokens live in the same SQLite file (`sessions` table), so no secret is needed.
+- **Admin console** (`/admin`, `landing/static/admin.html`): operator-only member management.
+  Credentials come from the environment — `ADMIN_LOGIN_ID` (default `admin`) and
+  `ADMIN_PASSWORD`; when `ADMIN_PASSWORD` is empty the login endpoint returns 503 and the
+  console is disabled. `POST /api/admin/login` compares both values with
+  `hmac.compare_digest` and stores a token in the `admin_sessions` table (HttpOnly
+  `admin_session` cookie, 12 hours). `GET /api/admin/members` lists members plus the total
+  and this month's count; `DELETE /api/admin/members/{id}` removes a member and their
+  sessions; `POST /api/admin/logout` clears the cookie. The page is `noindex` and not linked
+  from the LP. Dev defaults live in `.env.base44-defaults` (loaded before the platform
+  secrets file, so a dashboard `ADMIN_PASSWORD` wins) — change them before production.
 
 ## How it runs in the sandbox
 
 - **Compose**: `docker-compose.base44.yml` — one `python:3.11-slim` service, source
   bind-mounted at `/app`, labels describe it as the previewable `web` project on port 3000.
+  `env_file` loads `./.env.base44-defaults` (committed placeholders) and then
+  `/run/base44/app.env` (platform secrets, wins on conflict).
 - **Dependencies**: `uv` (pinned by `.python-version` → 3.11, lockfile `uv.lock`),
   installed on container start with `uv sync --locked --extra standard --no-dev`.
   `fastapi` itself is installed editable from `/app`, so edits to `fastapi/` are picked

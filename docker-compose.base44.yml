@@ -9,6 +9,10 @@ services:
       base44.docs: "/docs"
     ports:
       - "3000:3000"
+    env_file:
+      # Placeholders first, platform secrets last so a dashboard value wins.
+      - ./.env.base44-defaults
+      - /run/base44/app.env
     environment:
       - BASE44_PREVIEW_MODE
       - UV_PROJECT_ENVIRONMENT=/opt/venv
